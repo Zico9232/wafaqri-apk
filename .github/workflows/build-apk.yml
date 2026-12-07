@@ -1,5 +1,6 @@
 name: Build APK from Drive
 on:
+  push:
   workflow_dispatch:
 jobs:
   build:
@@ -62,3 +63,4 @@ jobs:
         with:
           name: wafqari-apk
           path: wrapper/android/app/build/outputs/apk/debug/app-debug.apk
+        
