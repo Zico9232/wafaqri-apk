@@ -10,7 +10,6 @@ jobs:
         run: |
           pip install gdown
           gdown 17J9nwtEOwO1BHhHbwtJocYs1wNFWqk15 -O game.zip
-          ls -lh game.zip
           unzip -o game.zip -d game_src
           ls -R game_src | head -n 100
       - name: Setup Node
@@ -23,29 +22,40 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Build APK
-        env:
-          NPM_CONFIG_LEGACY_PEER_DEPS: "true"
         run: |
           npm install -g @capacitor/cli
-          mkdir -p app
-          cp -r game_src/* app/ 2>/dev/null || true
-          if [ ! -f app/index.html ]; then
-            INNER=$(find app -maxdepth 3 -name "index.html" | head -n 1 | xargs dirname)
-            echo "Found index in $INNER"
-            cp -r $INNER/* app/ 2>/dev/null || true
-          fi
-          ls app/
-          cd app
-          rm -f package-lock.json
-          echo "legacy-peer-deps=true" > .npmrc
-          npm config set legacy-peer-deps true
-          if [ -f package.json ]; then
-            npm install --force
+          # 1 - حدد وين ملفات اللعبة
+          SRC="game_src"
+          if [ -d "game_src/game_src" ]; then SRC="game_src/game_src"; fi
+          echo "SRC=$SRC"
+          ls "$SRC"
+          # 2 - اذا فيه dist جاهز استخدمه، اذا لا ابنيه
+          if [ -d "$SRC/dist" ]; then
+            echo "Found dist"
+          elif [ -f "$SRC/index.html" ] && [ ! -f "$SRC/package.json" ]; then
+            echo "Static site"
+            mkdir -p "$SRC/dist"
+            cp -r "$SRC"/* "$SRC/dist/" 2>/dev/null || true
           else
-            npm init -y
+            echo "Building Vite project..."
+            cd "$SRC"
+            rm -f package-lock.json
+            npm install --force
+            npm run build
+            cd ../..
           fi
+          # 3 - مجلد نظيف للـ APK فقط
+          mkdir -p wrapper/www
+          if [ -d "$SRC/dist" ]; then
+            cp -r "$SRC/dist"/* wrapper/www/
+          else
+            cp -r "$SRC"/* wrapper/www/
+          fi
+          ls wrapper/www/
+          cd wrapper
+          npm init -y
           npm install @capacitor/core @capacitor/android --force
-          npx cap init "Wafqari" com.wafqari.game --web-dir=. --npm-client=npm
+          npx cap init "Wafqari" com.wafqari.game --web-dir=www
           npx cap add android
           cd android
           chmod +x gradlew
@@ -54,4 +64,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: wafqari-apk
-          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: wrapper/android/app/build/outputs/apk/debug/app-debug.apk
