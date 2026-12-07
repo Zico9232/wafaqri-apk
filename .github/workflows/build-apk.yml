@@ -9,7 +9,7 @@ jobs:
       - name: Download from Drive
         run: |
           pip install gdown
-          gdown --fuzzy "https://drive.google.com/file/d/17J9nwtEOwO1BHhHbwtJocYs1wNFWqk15/view?usp=sharing" -O game.zip
+          gdown 17J9nwtEOwO1BHhHbwtJocYs1wNFWqk15 -O game.zip
           ls -lh game.zip
           unzip -o game.zip -d game_src
           ls -R game_src | head -n 100
