@@ -24,12 +24,10 @@ jobs:
       - name: Build APK
         run: |
           npm install -g @capacitor/cli
-          # 1 - حدد وين ملفات اللعبة
           SRC="game_src"
           if [ -d "game_src/game_src" ]; then SRC="game_src/game_src"; fi
           echo "SRC=$SRC"
           ls "$SRC"
-          # 2 - اذا فيه dist جاهز استخدمه، اذا لا ابنيه
           if [ -d "$SRC/dist" ]; then
             echo "Found dist"
           elif [ -f "$SRC/index.html" ] && [ ! -f "$SRC/package.json" ]; then
@@ -44,7 +42,6 @@ jobs:
             npm run build
             cd ../..
           fi
-          # 3 - مجلد نظيف للـ APK فقط
           mkdir -p wrapper/www
           if [ -d "$SRC/dist" ]; then
             cp -r "$SRC/dist"/* wrapper/www/
