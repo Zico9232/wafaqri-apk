@@ -21,10 +21,10 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 17
       - name: Build APK
         run: |
-          npm install -g @capacitor/cli
+          npm install -g @capacitor/cli@6.2.2
           SRC="$PWD/game_src"
           if [ -d "$SRC/game_src" ]; then SRC="$SRC/game_src"; fi
           echo "SRC=$SRC"
@@ -48,7 +48,7 @@ jobs:
           ls wrapper/www/
           cd wrapper
           npm init -y
-          npm install @capacitor/core @capacitor/android --force
+          npm install @capacitor/core@6.2.2 @capacitor/android@6.2.2 --force
           npx cap init "Wafqari" com.wafqari.game --web-dir=www
           npx cap add android
           cd android
