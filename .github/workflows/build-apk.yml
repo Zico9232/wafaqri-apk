@@ -25,8 +25,8 @@ jobs:
       - name: Build APK
         run: |
           npm install -g @capacitor/cli
-          SRC="game_src"
-          if [ -d "game_src/game_src" ]; then SRC="game_src/game_src"; fi
+          SRC="$PWD/game_src"
+          if [ -d "$SRC/game_src" ]; then SRC="$SRC/game_src"; fi
           echo "SRC=$SRC"
           ls "$SRC"
           if [ -d "$SRC/dist" ]; then
@@ -37,11 +37,7 @@ jobs:
             cp -r "$SRC"/* "$SRC/dist/" 2>/dev/null || true
           else
             echo "Building Vite project..."
-            cd "$SRC"
-            rm -f package-lock.json
-            npm install --force
-            npm run build
-            cd ../..
+            (cd "$SRC" && rm -f package-lock.json && npm install --force && npm run build)
           fi
           mkdir -p wrapper/www
           if [ -d "$SRC/dist" ]; then
