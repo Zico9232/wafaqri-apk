@@ -34,9 +34,15 @@ jobs:
           fi
           ls app/
           cd app
-          npm init -y
-          npm install @capacitor/core @capacitor/android
-          npx cap init "Wafqari" com.wafqari.game --web-dir=.
+          if [ -f package.json ]; then
+            echo "Found existing package.json, using it"
+            npm install --legacy-peer-deps
+          else
+            npm init -y
+            npm install @capacitor/core @capacitor/android --legacy-peer-deps
+          fi
+          npm install @capacitor/core @capacitor/android --legacy-peer-deps
+          npx cap init "Wafqari" com.wafqari.game --web-dir=. --npm-client=npm
           npx cap add android
           cd android
           chmod +x gradlew
