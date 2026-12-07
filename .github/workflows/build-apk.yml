@@ -23,6 +23,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Build APK
+        env:
+          NPM_CONFIG_LEGACY_PEER_DEPS: "true"
         run: |
           npm install -g @capacitor/cli
           mkdir -p app
@@ -34,14 +36,15 @@ jobs:
           fi
           ls app/
           cd app
+          rm -f package-lock.json
+          echo "legacy-peer-deps=true" > .npmrc
+          npm config set legacy-peer-deps true
           if [ -f package.json ]; then
-            echo "Found existing package.json, using it"
-            npm install --legacy-peer-deps
+            npm install --force
           else
             npm init -y
-            npm install @capacitor/core @capacitor/android --legacy-peer-deps
           fi
-          npm install @capacitor/core @capacitor/android --legacy-peer-deps
+          npm install @capacitor/core @capacitor/android --force
           npx cap init "Wafqari" com.wafqari.game --web-dir=. --npm-client=npm
           npx cap add android
           cd android
